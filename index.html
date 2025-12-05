@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>सूची ऐप</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/jspdf-font"></script>
+    <link rel="stylesheet" type="text/css" href="css/style.css">     
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    <div style="display:flex;align-items:center;gap:6px;justify-content:center;">
+                        <h1 id="headerTitle">🎉 सदस्य सूची शीर्षक </h1>
+                        <span class="emoji-edit" title="शीर्षक बदलें" onclick="openEditHeaderTitle()">✏️</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap;">
+                        <p id="headerSubtitle">सदस्यों का चयन करें</p>
+                        <span class="emoji-edit" title="सबटाइटल बदलें" onclick="openEditHeaderSubtitle()">✏️</span>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <button class="search-toggle-btn" onclick="toggleSearch()">🔍</button>
+                    <button class="reset-data-btn" onclick="showResetConfirm()">
+                        🔄 रीसेट
+                    </button>
+                    <div class="language-dropdown">
+                        <button class="language-btn">🌐 भाषा</button>
+                        <div class="language-options">
+                            <div class="language-option" onclick="changeLanguage('hi')">
+                                <span>🇮🇳</span>
+                                <span>हिन्दी</span>
+                            </div>
+                            <div class="language-option" onclick="changeLanguage('en')">
+                                <span>🇺🇸</span>
+                                <span>English</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="column-list-option">
+                    <button class="add-column-btn" onclick="openAddColumnModal()">
+                        ＋ कॉलम
+                    </button>
+                    <button class="add-member-btn" onclick="openAddMemberModal()">
+                        ＋ नया सदस्य
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-number" id="selectedCount">0</div>
+                <div class="stat-label" id="statSelected">चयनित</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label" id="statTotal">कुल</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="percentageCount">0%</div>
+                <div class="stat-label" id="statPercentage">प्रतिशत</div>
+            </div>
+        </div>
+
+        <div class="search-container" id="searchContainer">
+            <input type="text" id="searchInput" class="search-input" placeholder="नाम से खोजें...">
+        </div>
+
+        <div class="checklist-container" id="checklistContainer">
+            <!-- Items added via JS -->
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-secondary" onclick="selectAll()" id="btnSelectAll">सभी चुनें</button>
+            <button class="btn btn-warning" onclick="showClearSelectionConfirm()" id="btnClearSelection">चयन रद्द
+                करें</button>
+            <button class="btn btn-primary" onclick="showResults()" id="btnViewResults">परिणाम देखें</button>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <h2 id="resultModalTitle">✅ चयनित सूची</h2>
+                <button class="emoji-edit" title="परिणाम शीर्षक बदलें" onclick="openEditResultLabel()">✏️</button>
+            </div>
+            <div style="font-size:13px;color:var(--color-text-light);margin-bottom:6px;" id="chaynit"></div>
+
+            <div class="modal-text" id="resultText"></div>
+
+            <div class="share-options">
+                <h3 id="shareOptionsTitle">📤 शेयर विकल्प</h3>
+                <div class="share-buttons">
+                    <button class="btn btn-whatsapp" onclick="shareOnWhatsApp()" id="btnWhatsapp">
+                        WhatsApp शेयर
+                    </button>
+                    <button class="btn btn-pdf" onclick="generatePDFWithCanvas()" id="btnPDF">
+                        PDF शेयर
+                    </button>
+                </div>
+                <p style="font-size: 12px; color: var(--color-text-light); text-align: center;" id="whatsappNote">
+                    WhatsApp बटन पर क्लिक करने से आपके डिवाइस पर WhatsApp ऐप खुलेगा
+                </p>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-success" onclick="copyToClipboard()" id="btnCopy">📋 कॉपी करें</button>
+                <button class="btn btn-close" onclick="closeModal()" id="btnClose">✕ बंद करें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add member modal -->
+    <div class="modal" id="addMemberModal">
+        <div class="modal-content">
+            <h2 id="addMemberTitle">नया सदस्य जोड़ें</h2>
+            <div class="form-group">
+                <label for="modalMemberName" id="memberNameLabel">सदस्य का नाम *</label>
+                <input type="text" id="modalMemberName" class="form-input" placeholder="नाम दर्ज करें">
+            </div>
+            <div class="form-group">
+                <label for="modalMemberAge" id="memberAgeLabel">उम्र (वैकल्पिक)</label>
+                <input type="number" id="modalMemberAge" class="form-input" placeholder="उम्र" min="1" max="120">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-success" onclick="addNewMemberFromModal()" id="btnAddMember">सदस्य
+                    जोड़ें</button>
+                <button class="btn btn-close" onclick="closeAddMemberModal()" id="btnCancel">रद्द करें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <h2 id="confirmTitle">पुष्टि करें</h2>
+            <div class="modal-text" id="confirmMessage"></div>
+            <div class="modal-actions">
+                <button class="btn btn-danger" onclick="confirmAction()" id="btnConfirmYes">हाँ</button>
+                <button class="btn btn-close" onclick="cancelAction()" id="btnConfirmNo">नहीं</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Modal (for title / column name etc) -->
+    <div class="modal" id="inputModal">
+        <div class="modal-content">
+            <h2 id="inputModalTitle">इनपुट</h2>
+            <div class="form-group">
+                <label id="inputModalLabel"></label>
+                <input type="text" id="inputModalInput" class="form-input">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-success" onclick="submitInputModal()" id="btnInputOk">ठीक है</button>
+                <button class="btn btn-close" onclick="closeInputModal()" id="btnInputCancel">रद्द करें</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
