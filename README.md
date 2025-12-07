@@ -1,7 +1,9 @@
 Guest List Selection App
 A modern, interactive web application for managing and filtering guest lists with an elegant UI and smooth user experience.
 
-https://img.shields.io/badge/Guest-List-blue https://img.shields.io/badge/Version-1.0-green https://img.shields.io/badge/License-MIT-yellow
+https://img.shields.io/badge/Guest-List-blue 
+https://img.shields.io/badge/Version-1.0-green 
+https://img.shields.io/badge/License-MIT-yellow
 
 Live Demo: https://its-vikash.github.io/guest-list-selection/
 
